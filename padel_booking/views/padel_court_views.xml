@@ -1,0 +1,68 @@
+<odoo>
+    <record id="padel_court_list" model="ir.ui.view">
+        <field name="name">padel.court.list</field>
+        <field name="model">padel.court</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="court_type"/>
+                <field name="price_hour"/>
+                <field name="tag_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="padel_court_form" model="ir.ui.view">
+        <field name="name">padel.court.form</field>
+        <field name="model">padel.court</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="court_type"/>
+                        </group>
+                        <group>
+                            <field name="price_hour"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="padel_court_search" model="ir.ui.view">
+        <field name="name">padel.court.search</field>
+        <field name="model">padel.court</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="indoor" string="Indoor"
+                        domain="[('court_type', '=', 'indoor')]"/>
+                <filter name="outdoor" string="Outdoor"
+                        domain="[('court_type', '=', 'outdoor')]"/>
+                <group>
+                    <filter name="by_type" string="Tipe"
+                            context="{'group_by': 'court_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="padel_court_action" model="ir.actions.act_window">
+        <field name="name">Lapangan</field>
+        <field name="res_model">padel.court</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="padel_tag_action" model="ir.actions.act_window">
+        <field name="name">Fasilitas</field>
+        <field name="res_model">padel.tag</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

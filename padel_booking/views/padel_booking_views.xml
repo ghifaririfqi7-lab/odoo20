@@ -1,0 +1,94 @@
+<odoo>
+    <record id="padel_booking_list" model="ir.ui.view">
+        <field name="name">padel.booking.list</field>
+        <field name="model">padel.booking</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'"
+                  decoration-info="state == 'confirmed'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="date"/>
+                <field name="total" sum="Total"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="padel_booking_form" model="ir.ui.view">
+        <field name="name">padel.booking.form</field>
+        <field name="model">padel.booking</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Konfirmasi"
+                            class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_done" type="object" string="Selesai"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" type="object" string="Batalkan"
+                            invisible="state not in ('new', 'confirmed')"/>
+                    <button name="action_reset" type="object" string="Reset"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,confirmed,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'new'"/>
+                            <field name="customer_id" readonly="state != 'new'"/>
+                            <field name="date" readonly="state != 'new'"/>
+                        </group>
+                        <group>
+                            <field name="total"/>
+                            <field name="points_earned"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Jadwal">
+                            <field name="line_ids" readonly="state != 'new'">
+                                <list editable="bottom">
+                                    <field name="court_id"/>
+                                    <field name="start_hour" widget="float_time"/>
+                                    <field name="end_hour" widget="float_time"/>
+                                    <field name="duration" widget="float_time"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="padel_booking_search" model="ir.ui.view">
+        <field name="name">padel.booking.search</field>
+        <field name="model">padel.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <filter name="today" string="Main Hari Ini"
+                        domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="new" string="Belum Dikonfirmasi"
+                        domain="[('state', '=', 'new')]"/>
+                <group>
+                    <filter name="by_customer" string="Pelanggan"
+                            context="{'group_by': 'customer_id'}"/>
+                    <filter name="by_date" string="Tanggal Main"
+                            context="{'group_by': 'date'}"/>
+                    <filter name="by_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="padel_booking_action" model="ir.actions.act_window">
+        <field name="name">Booking</field>
+        <field name="res_model">padel.booking</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
