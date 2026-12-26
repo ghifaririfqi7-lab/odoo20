@@ -10,6 +10,10 @@
                 <field name="customer_id"/>
                 <field name="date"/>
                 <field name="total" sum="Total"/>
+                <field name="payment_status" widget="badge"
+                       decoration-success="payment_status == 'paid'"
+                       decoration-warning="payment_status == 'dp'"
+                       decoration-danger="payment_status == 'unpaid'"/>
                 <field name="state"/>
             </list>
         </field>
@@ -28,20 +32,29 @@
                     <button name="action_cancel" type="object" string="Batalkan"
                             invisible="state not in ('new', 'confirmed')"/>
                     <button name="action_reset" type="object" string="Reset"
-                            invisible="state != 'cancel'"/>
+                            invisible="state != 'cancel'"
+                            groups="padel_booking.group_padel_manager"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="new,confirmed,done"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="name" readonly="state != 'new'"/>
+                            <field name="name"/>
                             <field name="customer_id" readonly="state != 'new'"/>
                             <field name="date" readonly="state != 'new'"/>
                         </group>
                         <group>
-                            <field name="total"/>
+                            <field name="discount_id" readonly="state != 'new'"/>
+                            <field name="discount_percent"/>
+                            <field name="amount_subtotal"/>
+                            <field name="amount_discount"/>
+                            <field name="total" class="fw-bold"/>
                             <field name="points_earned"/>
+                            <field name="amount_paid" readonly="state in ('done', 'cancel')"/>
+                            <field name="payment_method" readonly="state in ('done', 'cancel')"
+                                   required="amount_paid > 0"/>
+                            <field name="payment_status"/>
                         </group>
                     </group>
                     <notebook>
@@ -49,8 +62,10 @@
                             <field name="line_ids" readonly="state != 'new'">
                                 <list editable="bottom">
                                     <field name="court_id"/>
-                                    <field name="start_hour" widget="float_time"/>
-                                    <field name="end_hour" widget="float_time"/>
+                                    <field name="start_time" required="1"/>
+                                    <field name="end_time" required="1"/>
+                                    <field name="start_hour" column_invisible="1" force_save="1"/>
+                                    <field name="end_hour" column_invisible="1" force_save="1"/>
                                     <field name="duration" widget="float_time"/>
                                     <field name="price_unit"/>
                                     <field name="subtotal"/>
@@ -74,6 +89,8 @@
                         domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
                 <filter name="new" string="Belum Dikonfirmasi"
                         domain="[('state', '=', 'new')]"/>
+                <filter name="not_paid" string="Belum Lunas"
+                        domain="[('payment_status', '!=', 'paid'), ('state', '!=', 'cancel')]"/>
                 <group>
                     <filter name="by_customer" string="Pelanggan"
                             context="{'group_by': 'customer_id'}"/>

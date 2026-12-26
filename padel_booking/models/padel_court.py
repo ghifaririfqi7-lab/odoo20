@@ -12,6 +12,9 @@ class PadelCourt(models.Model):
         [('indoor', 'Indoor'), ('outdoor', 'Outdoor')],
         string='Tipe', default='indoor', required=True)
     price_hour = fields.Float('Tarif per Jam')
+    cost_hour = fields.Float(
+        'Biaya Operasional per Jam',
+        groups='padel_booking.group_padel_manager')
     tag_ids = fields.Many2many('padel.tag', string='Fasilitas')
 
     @api.constrains('price_hour')

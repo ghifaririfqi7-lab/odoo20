@@ -1,0 +1,8 @@
+<odoo noupdate="1">
+    <record id="seq_padel_booking" model="ir.sequence">
+        <field name="name">Nomor Booking Padel</field>
+        <field name="code">padel.booking</field>
+        <field name="prefix">PDL/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

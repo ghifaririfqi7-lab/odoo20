@@ -8,6 +8,7 @@
                 <field name="code"/>
                 <field name="court_type"/>
                 <field name="price_hour"/>
+                <field name="cost_hour" groups="padel_booking.group_padel_manager"/>
                 <field name="tag_ids" widget="many2many_tags"/>
             </list>
         </field>
@@ -27,6 +28,8 @@
                         </group>
                         <group>
                             <field name="price_hour"/>
+                            <field name="cost_hour"
+                                   groups="padel_booking.group_padel_manager"/>
                             <field name="tag_ids" widget="many2many_tags"/>
                         </group>
                     </group>

@@ -1,17 +1,23 @@
 <odoo>
-    <menuitem id="padel_menu_root" name="Padel"/>
+    <menuitem id="padel_menu_root" name="Padel" groups="group_padel_kasir"/>
 
     <menuitem id="padel_menu_transaction" name="Transaksi"
               parent="padel_menu_root" sequence="10"/>
     <menuitem id="padel_menu_booking" name="Booking"
               parent="padel_menu_transaction" action="padel_booking_action"/>
 
+    <menuitem id="padel_menu_schedule" name="Jadwal Lapangan"
+              parent="padel_menu_transaction" action="padel_schedule_action"/>
+
     <menuitem id="padel_menu_master" name="Master Data"
               parent="padel_menu_root" sequence="20"/>
     <menuitem id="padel_menu_court" name="Lapangan"
               parent="padel_menu_master" action="padel_court_action" sequence="10"/>
     <menuitem id="padel_menu_tag" name="Fasilitas"
-              parent="padel_menu_master" action="padel_tag_action" sequence="20"/>
+              parent="padel_menu_master" action="padel_tag_action" sequence="20"
+              groups="group_padel_manager"/>
+    <menuitem id="padel_menu_discount" name="Diskon"
+              parent="padel_menu_master" action="padel_discount_action" sequence="40"/>
     <menuitem id="padel_menu_customer" name="Pelanggan"
               parent="padel_menu_master" action="padel_customer_action" sequence="30"/>
 </odoo>
