@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 # Zona waktu lokasi lapangan
 VENUE_TZ = ZoneInfo('Asia/Jakarta')
@@ -33,6 +33,14 @@ class PadelBookingLine(models.Model):
     booking_state = fields.Selection(related='booking_id.state', store=True)
     start_datetime = fields.Datetime(compute='_compute_datetime', store=True)
     end_datetime = fields.Datetime(compute='_compute_datetime', store=True)
+
+    # Pendapatan per jadwal setelah diskon, dipakai di laporan
+    amount_net = fields.Float('Pendapatan', compute='_compute_amount_net', store=True)
+
+    @api.depends('subtotal', 'booking_id.discount_percent')
+    def _compute_amount_net(self):
+        for rec in self:
+            rec.amount_net = rec.subtotal * (1 - rec.booking_id.discount_percent / 100)
 
     @api.depends('booking_id.date', 'start_hour', 'end_hour')
     def _compute_datetime(self):
@@ -112,3 +120,44 @@ class PadelBookingLine(models.Model):
             if clash:
                 raise ValidationError(
                     'Jadwal bentrok di %s pada tanggal tersebut.' % rec.court_id.name)
+
+    # ---- Pengaman di sisi server untuk Kasir ----
+    def _check_booking_open(self):
+        if (self.booking_id._is_kasir_only()
+                and any(state != 'new' for state in self.booking_id.mapped('state'))):
+            raise AccessError('Jadwal booking ini sudah tidak bisa diubah.')
+
+    def _check_field_sistem(self, vals):
+        terkunci = {'duration', 'subtotal', 'amount_net'}
+        if self.env['padel.booking']._is_kasir_only() and terkunci & set(vals):
+            raise AccessError('Kasir tidak boleh mengisi durasi atau subtotal.')
+
+    def _check_price_unit(self):
+        if not self.env['padel.booking']._is_kasir_only():
+            return
+        for rec in self:
+            if rec.price_unit != rec.court_id.price_hour:
+                raise ValidationError(
+                    'Tarif harus sesuai tarif lapangan. Hanya Manager yang boleh mengubahnya.')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._check_field_sistem(vals)
+        lines = super().create(vals_list)
+        lines._check_booking_open()
+        lines._check_price_unit()
+        return lines
+
+    def write(self, vals):
+        self._check_field_sistem(vals)
+        self._check_booking_open()
+        res = super().write(vals)
+        self._check_booking_open()
+        if {'price_unit', 'court_id'} & set(vals):
+            self._check_price_unit()
+        return res
+
+    def unlink(self):
+        self._check_booking_open()
+        return super().unlink()

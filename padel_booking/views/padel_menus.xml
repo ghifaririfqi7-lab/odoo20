@@ -1,5 +1,6 @@
 <odoo>
-    <menuitem id="padel_menu_root" name="Padel" groups="group_padel_kasir"/>
+    <menuitem id="padel_menu_root" name="Padel" groups="group_padel_kasir"
+              web_icon="padel_booking,static/description/icon.png"/>
 
     <menuitem id="padel_menu_transaction" name="Transaksi"
               parent="padel_menu_root" sequence="10"/>
@@ -20,4 +21,9 @@
               parent="padel_menu_master" action="padel_discount_action" sequence="40"/>
     <menuitem id="padel_menu_customer" name="Pelanggan"
               parent="padel_menu_master" action="padel_customer_action" sequence="30"/>
+
+    <menuitem id="padel_menu_report" name="Laporan"
+              parent="padel_menu_root" sequence="30" groups="group_padel_manager"/>
+    <menuitem id="padel_menu_revenue" name="Pendapatan"
+              parent="padel_menu_report" action="padel_report_action"/>
 </odoo>

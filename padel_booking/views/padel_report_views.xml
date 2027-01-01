@@ -1,0 +1,32 @@
+<odoo>
+    <record id="padel_report_graph" model="ir.ui.view">
+        <field name="name">padel.booking.line.graph</field>
+        <field name="model">padel.booking.line</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="court_id"/>
+                <field name="amount_net" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="padel_report_pivot" model="ir.ui.view">
+        <field name="name">padel.booking.line.pivot</field>
+        <field name="model">padel.booking.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="court_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="amount_net" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Hanya booking berstatus Selesai (sudah lunas) yang dihitung -->
+    <record id="padel_report_action" model="ir.actions.act_window">
+        <field name="name">Pendapatan</field>
+        <field name="res_model">padel.booking.line</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('booking_state', '=', 'done')]</field>
+    </record>
+</odoo>

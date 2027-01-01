@@ -11,6 +11,22 @@
         </field>
     </record>
 
+    <record id="padel_customer_form" model="ir.ui.view">
+        <field name="name">padel.customer.form</field>
+        <field name="model">padel.customer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="phone"/>
+                        <field name="points"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="padel_customer_action" model="ir.actions.act_window">
         <field name="name">Pelanggan</field>
         <field name="res_model">padel.customer</field>

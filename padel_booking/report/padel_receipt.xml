@@ -1,0 +1,112 @@
+<odoo>
+    <!-- Kertas struk 80 mm -->
+    <record id="paperformat_receipt" model="report.paperformat">
+        <field name="name">Struk Padel 80mm</field>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">200</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field>
+        <field name="margin_bottom">4</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <record id="action_report_receipt" model="ir.actions.report">
+        <field name="name">Struk Booking</field>
+        <field name="model">padel.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">padel_booking.report_receipt</field>
+        <field name="print_report_name">'Struk %s' % object.name.replace('/', '-')</field>
+        <field name="paperformat_id" ref="paperformat_receipt"/>
+        <field name="binding_model_id" ref="model_padel_booking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="rp" t-value="lambda nilai: 'Rp ' + '{:,.0f}'.format(nilai).replace(',', '.')"/>
+                <t t-set="jam" t-value="lambda nilai: '%02d:%02d' % divmod(round(nilai * 60), 60)"/>
+                <!-- Warna mengikuti status bayar -->
+                <t t-set="warna" t-value="{'paid': '#1e8e4e', 'dp': '#d98200', 'unpaid': '#c5303b'}[o.payment_status]"/>
+                <div class="article struk" style="page-break-after: always;">
+                    <style>
+                        .struk { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #222; }
+                        .struk table { width: 100%; border-collapse: collapse; }
+                        .struk table, .struk tr, .struk td { border: none !important; background: transparent !important; }
+                        .struk td { padding: 2px 0 !important; vertical-align: top; }
+                        .struk .kanan { text-align: right; white-space: nowrap; }
+                        .struk .abu { color: #777; }
+                        .struk .judul { color: #106070; font-weight: bold; font-size: 10px; letter-spacing: 1px; margin: 10px 0 4px 0; }
+                        .struk .garis { border-top: 1px dashed #999; margin-top: 8px; }
+                    </style>
+
+                    <div style="background-color: #106070; color: #fff; text-align: center; padding: 10px 4px; border-radius: 8px;">
+                        <img src="/padel_booking/static/description/icon.png" style="width: 44px; height: 44px;"/>
+                        <div style="font-size: 16px; font-weight: bold;" t-out="o.env.company.name"/>
+                        <div style="font-size: 10px;">BOOKING LAPANGAN PADEL</div>
+                        <div t-if="o.env.company.phone" style="font-size: 10px;" t-out="o.env.company.phone"/>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 8px;">
+                        <div style="font-size: 18px; font-weight: bold;" t-out="o.name"/>
+                        <div class="abu">Main: <t t-out="o.date.strftime('%d-%m-%Y')"/></div>
+                    </div>
+                    <div class="garis"/>
+
+                    <table style="margin-top: 6px;">
+                        <tr><td class="abu">Pelanggan</td><td class="kanan" t-out="o.customer_id.name"/></tr>
+                        <tr><td class="abu">Kasir</td><td class="kanan" t-out="o.create_uid.name"/></tr>
+                    </table>
+
+                    <div class="judul">JADWAL</div>
+                    <t t-foreach="o.line_ids" t-as="line">
+                        <div style="background-color: #eef5f6; border-radius: 6px; padding: 5px 7px; margin-bottom: 4px;">
+                            <table>
+                                <tr>
+                                    <td><strong t-out="line.court_id.name"/></td>
+                                    <td class="kanan"><strong><t t-out="jam(line.start_hour)"/> - <t t-out="jam(line.end_hour)"/></strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="abu"><t t-out="'%g' % line.duration"/> jam x <t t-out="rp(line.price_unit)"/></td>
+                                    <td class="kanan" t-out="rp(line.subtotal)"/>
+                                </tr>
+                            </table>
+                        </div>
+                    </t>
+
+                    <div class="judul">PEMBAYARAN</div>
+                    <table>
+                        <tr><td>Subtotal</td><td class="kanan" t-out="rp(o.amount_subtotal)"/></tr>
+                        <tr t-if="o.amount_discount" style="color: #c5303b;">
+                            <td>Diskon <t t-out="'%g' % o.discount_percent"/>%</td>
+                            <td class="kanan">- <t t-out="rp(o.amount_discount)"/></td>
+                        </tr>
+                    </table>
+                    <div class="garis"/>
+                    <table style="font-size: 15px; font-weight: bold; margin-top: 4px;">
+                        <tr><td>TOTAL</td><td class="kanan" t-out="rp(o.total)"/></tr>
+                    </table>
+                    <table>
+                        <tr><td>Dibayar <t t-if="o.payment_method">(<span t-field="o.payment_method"/>)</t></td><td class="kanan" t-out="rp(o.amount_paid)"/></tr>
+                        <tr><td>Sisa</td><td class="kanan" t-out="rp(o.total - o.amount_paid)"/></tr>
+                    </table>
+
+                    <div t-attf-style="margin-top: 10px; text-align: center; color: {{warna}}; border: 2px solid {{warna}}; border-radius: 6px; padding: 5px; font-size: 14px; font-weight: bold; letter-spacing: 2px;">
+                        <t t-if="o.state == 'cancel'">BOOKING BATAL</t>
+                        <span t-else="" t-field="o.payment_status"/>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 10px;">
+                        <div style="margin-top: 6px; color: #106070; font-weight: bold;">+<t t-out="o.points_earned"/> poin untuk Anda</div>
+                        <div>Terima kasih, selamat bermain!</div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,38 @@
+<odoo>
+    <record id="padel_customer_form_member" model="ir.ui.view">
+        <field name="name">padel.customer.form.member</field>
+        <field name="model">padel.customer</field>
+        <field name="inherit_id" ref="padel_booking.padel_customer_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='points']" position="after">
+                <field name="member_level" widget="badge"
+                       decoration-warning="member_level == 'gold'"
+                       decoration-info="member_level == 'silver'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="padel_customer_list_member" model="ir.ui.view">
+        <field name="name">padel.customer.list.member</field>
+        <field name="model">padel.customer</field>
+        <field name="inherit_id" ref="padel_booking.padel_customer_list"/>
+        <field name="arch" type="xml">
+            <field name="points" position="after">
+                <field name="member_level" widget="badge"
+                       decoration-warning="member_level == 'gold'"
+                       decoration-info="member_level == 'silver'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="padel_discount_list_member" model="ir.ui.view">
+        <field name="name">padel.discount.list.member</field>
+        <field name="model">padel.discount</field>
+        <field name="inherit_id" ref="padel_booking.padel_discount_list"/>
+        <field name="arch" type="xml">
+            <field name="percent" position="after">
+                <field name="min_points"/>
+            </field>
+        </field>
+    </record>
+</odoo>

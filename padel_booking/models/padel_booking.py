@@ -1,5 +1,11 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+# Diisi oleh sistem atau tombol, tidak boleh ditulis langsung oleh Kasir
+FIELD_SISTEM = {
+    'state', 'discount_percent', 'amount_subtotal', 'amount_discount',
+    'total', 'points_earned', 'payment_status',
+}
 
 
 class PadelBooking(models.Model):
@@ -39,9 +45,17 @@ class PadelBooking(models.Model):
         [('unpaid', 'Belum Bayar'), ('dp', 'DP'), ('paid', 'Lunas')],
         string='Pembayaran', compute='_compute_payment_status', store=True)
 
+    def _is_kasir_only(self):
+        return (not self.env.su
+                and not self.env.user.has_group('padel_booking.group_padel_manager'))
+
     @api.model_create_multi
     def create(self, vals_list):
+        kasir = self._is_kasir_only()
         for vals in vals_list:
+            if kasir and (vals.get('state', 'new') != 'new'
+                          or (FIELD_SISTEM - {'state'}) & set(vals)):
+                raise AccessError('Kasir tidak boleh mengisi status atau total.')
             if vals.get('name', 'Baru') == 'Baru':
                 vals['name'] = self.env['ir.sequence'].next_by_code('padel.booking')
         return super().create(vals_list)
@@ -83,22 +97,42 @@ class PadelBooking(models.Model):
     def _check_schedule(self):
         self.line_ids._check_overlap()
 
+    def write(self, vals):
+        if self._is_kasir_only():
+            if FIELD_SISTEM & set(vals) or 'name' in vals:
+                raise AccessError('Kasir tidak boleh mengubah data ini secara langsung.')
+            for rec in self:
+                # Setelah dikonfirmasi hanya pembayaran yang boleh diubah
+                boleh = {'amount_paid', 'payment_method'} if rec.state == 'confirmed' else set()
+                if rec.state != 'new' and set(vals) - boleh:
+                    raise AccessError('Booking %s sudah tidak bisa diubah.' % rec.name)
+        return super().write(vals)
+
+    # Tombol: cek hak akses user dulu, baru status diubah dengan sudo()
     def action_confirm(self):
+        self.check_access('write')
         for rec in self:
+            if rec.state != 'new':
+                raise UserError('Hanya booking baru yang bisa dikonfirmasi.')
             if not rec.line_ids:
                 raise UserError('Isi jadwal lapangan terlebih dahulu.')
-            rec.state = 'confirmed'
+            rec.sudo().state = 'confirmed'
 
     def action_done(self):
+        self.check_access('write')
         for rec in self:
-            if rec.state == 'confirmed':
-                if rec.payment_status != 'paid':
-                    raise UserError('Booking belum lunas.')
-                rec.state = 'done'
-                rec.customer_id.points += rec.points_earned
+            if rec.state != 'confirmed':
+                raise UserError('Booking belum dikonfirmasi.')
+            if rec.payment_status != 'paid':
+                raise UserError('Booking belum lunas.')
+            rec.sudo().state = 'done'
+            rec.customer_id.sudo().points += rec.points_earned
 
     def action_cancel(self):
-        self.filtered(lambda r: r.state != 'done').state = 'cancel'
+        self.check_access('write')
+        self.filtered(lambda r: r.state != 'done').sudo().state = 'cancel'
 
     def action_reset(self):
+        if self._is_kasir_only():
+            raise AccessError('Reset hanya untuk Manager.')
         self.filtered(lambda r: r.state == 'cancel').state = 'new'

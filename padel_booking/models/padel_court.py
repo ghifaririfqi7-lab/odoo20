@@ -8,6 +8,7 @@ class PadelCourt(models.Model):
 
     name = fields.Char('Nama Lapangan', required=True)
     code = fields.Char('Kode')
+    image = fields.Image('Foto', max_width=1024, max_height=1024)
     court_type = fields.Selection(
         [('indoor', 'Indoor'), ('outdoor', 'Outdoor')],
         string='Tipe', default='indoor', required=True)
